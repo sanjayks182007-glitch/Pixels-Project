@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PathFinder • Career & College Advisor (Demo)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    html, body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    /* Smooth show/hide for views */
+    .view { display: none; }
+    .view.active { display: block; }
+    /* Nice scrollbar for horizontal chips */
+    .chips::-webkit-scrollbar { height: 8px; }
+    .chips::-webkit-scrollbar-track { background: transparent; }
+    .chips::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-950 via-blue-950 to-fuchsia-900 text-white">
+  <!-- Header -->
+  <header class="sticky top-0 z-50 backdrop-blur bg-white/5 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-400 to-indigo-400 grid place-items-center shadow-lg shadow-fuchsia-500/20">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-indigo-950">
+            <path d="M12 2l3 6 6 .9-4.5 4.3L17 20l-5-2.7L7 20l.5-6.8L3 8.9 9 8l3-6z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-lg font-extrabold tracking-tight">PathFinder</div>
+          <div class="text-xs text-white/70 -mt-0.5">Career & College Advisor</div>
+        </div>
+      </div>
+      <nav class="flex items-center gap-1">
+        <button data-view="dashboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition active-btn">Dashboard</button>
+        <button data-view="colleges" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">Colleges</button>
+        <button data-view="learning" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">Learning Paths</button>
+        <button data-view="goals" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">Goals</button>
+        <button data-view="profile" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">Profile</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- Banner: Demo notice -->
+    <div class="rounded-xl bg-amber-400/10 border border-amber-400/30 px-4 py-3 flex items-start gap-3">
+      <div class="mt-1">
+        <svg width="18" height="18" viewBox="0 0 24 24" class="text-amber-300" fill="currentColor">
+          <path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/>
+        </svg>
+      </div>
+      <div class="text-sm leading-6">
+        <div class="font-semibold">Demo data only</div>
+        <div class="text-white/80">This web preview uses in-browser sample data and your device location (if allowed). It doesn’t call your real /api/colleges. I can wire it up to your backend when you’re ready.</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view active">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="md:col-span-2 space-y-6">
+          <!-- Greeting + Stats -->
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-6">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">Welcome back, Alex!</h1>
+                <p class="text-white/70 mt-1">Here’s a snapshot of your growth and new opportunities.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-open-colleges" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-500 to-indigo-500 font-semibold hover:opacity-90 transition shadow-lg shadow-fuchsia-500/20">Explore Colleges</button>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-4 gap-4 mt-6">
+              <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                <div class="text-sm text-white/70">Goals</div>
+                <div class="text-2xl font-extrabold mt-1">6</div>
+                <div class="text-xs text-emerald-300 mt-1">2 due this month</div>
+              </div>
+              <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                <div class="text-sm text-white/70">Skills</div>
+                <div class="text-2xl font-extrabold mt-1">14</div>
+                <div class="text-xs text-sky-300 mt-1">+2 improving</div>
+              </div>
+              <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                <div class="text-sm text-white/70">Learning Paths</div>
+                <div class="text-2xl font-extrabold mt-1">4</div>
+                <div class="text-xs text-violet-300 mt-1">1 in progress</div>
+              </div>
+              <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                <div class="text-sm text-white/70">Recommendations</div>
+                <div class="text-2xl font-extrabold mt-1">9</div>
+                <div class="text-xs text-pink-300 mt-1">Updated today</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Recommendations -->
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-bold">Career Picks for You</h2>
+              <span class="text-xs px-2 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">AI Personalized</span>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4 mt-4">
+              <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <div class="font-semibold">Data Analyst</div>
+                    <div class="text-white/70 text-sm">Est. salary: $72k–$95k</div>
+                  </div>
+                  <span class="text-xs px-2 py-1 rounded-full bg-fuchsia-400/10 text-fuchsia-300 border border-fuchsia-400/30">Match: 87%</span>
+                </div>
+                <div class="mt-3 text-sm text-white/80">
+                  Build stronger SQL and dashboards. You’re close—brush up on A/B testing.
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">SQL</span>
+                  <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Tableau</span>
+                  <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Statistics</span>
+                </div>
+              </div>
+              <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <div class="font-semibold">Frontend Engineer</div>
+                    <div class="text-white/70 text-sm">Est. salary: $95k–$140k</div>
+                  </div>
+                  <span class="text-xs px-2 py-1 rounded-full bg-sky-400/10 text-sky-300 border border-sky-400/30">Match: 82%</span>
+                </div>
+                <div class="mt-3 text-sm text-white/80">
+                  You’re strong in JS. Focus next on accessibility and performance patterns.
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Accessibility</span>
+                  <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">React Patterns</span>
+                  <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Web Vitals</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nearby Colleges Preview -->
+        <aside class="space-y-6">
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-6">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">Nearby Colleges</h3>
+              <span id="loc-status-chip" class="text-xs px-2 py-1 rounded-full bg-white/10 border border-white/10 text-white/80">Locating…</span>
+            </div>
+            <div id="nearby-preview" class="space-y-3 mt-4">
+              <!-- Preview cards injected here -->
+            </div>
+            <button data-view="colleges" class="nav-btn w-full mt-4 px-4 py-2 rounded-lg bg-white/10 border border-white/10 hover:bg-white/15 transition">Open Colleges</button>
+          </div>
+
+          <!-- Quick Skills -->
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-6">
+            <h3 class="text-lg font-bold">Skills Snapshot</h3>
+            <div class="mt-4 space-y-3">
+              <div>
+                <div class="flex justify-between text-sm">
+                  <span>JavaScript</span><span class="text-white/70">Intermediate</span>
+                </div>
+                <div class="h-2 rounded bg-white/10 mt-2">
+                  <div class="h-2 rounded bg-gradient-to-r from-yellow-300 to-pink-400 w-3/4"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm">
+                  <span>SQL</span><span class="text-white/70">Intermediate</span>
+                </div>
+                <div class="h-2 rounded bg-white/10 mt-2">
+                  <div class="h-2 rounded bg-gradient-to-r from-sky-300 to-indigo-400 w-2/3"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm">
+                  <span>Design</span><span class="text-white/70">Beginner</span>
+                </div>
+                <div class="h-2 rounded bg-white/10 mt-2">
+                  <div class="h-2 rounded bg-gradient-to-r from-emerald-300 to-teal-400 w-1/3"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- COLLEGES VIEW -->
+    <section id="view-colleges" class="view">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold">Find Colleges Near You</h2>
+          <p class="text-white/70 mt-1">Smart filters, live distance, and instant results.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-use-location" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-500 to-indigo-500 font-semibold hover:opacity-90 transition shadow-lg shadow-fuchsia-500/20">Use My Location</button>
+          <button id="btn-reset" class="px-3 py-2 rounded-lg bg-white/10 border border-white/10 hover:bg-white/15 transition">Reset</button>
+        </div>
+      </div>
+
+      <!-- Location Status -->
+      <div id="location-banner" class="mt-4 rounded-xl bg-white/5 border border-white/10 p-4 flex items-start gap-3">
+        <div class="mt-0.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" class="text-sky-300" fill="currentColor">
+            <path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5c-1.4 0-2.5-1.1-2.5-2.5S10.6 6.5 12 6.5s2.5 1.1 2.5 2.5S13.4 11.5 12 11.5z"/>
+          </svg>
+        </div>
+        <div class="text-sm">
+          <div id="location-text" class="font-medium">Trying to detect your location…</div>
+          <div id="location-sub" class="text-white/70">If blocked, you can still browse all colleges. Results won’t be distance-sorted.</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <form id="filters-form" class="mt-6 rounded-2xl bg-white/5 border border-white/10 p-5 space-y-4">
+        <div class="grid md:grid-cols-4 gap-4">
+          <!-- Search -->
+          <div class="md:col-span-2">
+            <label class="text-sm text-white/80">Search</label>
+            <div class="mt-1 relative">
+              <input id="search-input" type="text" placeholder="College name, city, or state" class="w-full rounded-lg bg-white/10 border border-white/10 px-4 py-2.5 outline-none focus:ring-2 focus:ring-fuchsia-400/40" />
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 text-white/50">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zM6.5 11a4.5 4.5 0 1 1 9 0a4.5 4.5 0 0 1-9 0z"/></svg>
+              </div>
+            </div>
+          </div>
+          <!-- Type -->
+          <div>
+            <label class="text-sm text-white/80">Type</label>
+            <div class="mt-1 grid grid-cols-3 gap-1 bg-white/10 p-1 rounded-lg border border-white/10">
+              <button data-type="All" type="button" class="type-btn px-2.5 py-1.5 text-sm rounded-md bg-white/15 border border-white/10">All</button>
+              <button data-type="Public" type="button" class="type-btn px-2.5 py-1.5 text-sm rounded-md hover:bg-white/10">Public</button>
+              <button data-type="Private" type="button" class="type-btn px-2.5 py-1.5 text-sm rounded-md hover:bg-white/10">Private</button>
+            </div>
+          </div>
+          <!-- Radius -->
+          <div>
+            <label class="text-sm text-white/80">Radius: <span id="radius-label" class="font-semibold">50</span> mi</label>
+            <input id="radius-input" type="range" min="10" max="200" step="5" value="50" class="w-full accent-fuchsia-400" />
+            <div class="text-xs text-white/60 mt-1">Only applies when location is available</div>
+          </div>
+        </div>
+
+        <!-- Programs -->
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="text-sm text-white/80">Programs</label>
+            <button id="clear-program" type="button" class="text-xs text-white/70 hover:text-white/90 underline decoration-dotted">Clear</button>
+          </div>
+          <div id="program-chips" class="chips overflow-x-auto mt-2 flex items-center gap-2 py-1">
+            <!-- Program chips injected -->
+          </div>
+        </div>
+      </form>
+
+      <!-- Results Summary -->
+      <div class="mt-4 flex items-center justify-between">
+        <div id="results-summary" class="text-sm text-white/80">Showing all colleges</div>
+        <div id="sort-hint" class="text-xs text-white/60">Sorted by distance when location is available</div>
+      </div>
+
+      <!-- Results Grid -->
+      <div id="results-grid" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards injected -->
+      </div>
+    </section>
+
+    <!-- LEARNING PATHS VIEW -->
+    <section id="view-learning" class="view">
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-6">
+        <h2 class="text-2xl font-extrabold">Learning Paths</h2>
+        <p class="text-white/70 mt-1">Curated courses by difficulty and category.</p>
+        <div class="grid md:grid-cols-3 gap-4 mt-4">
+          <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div class="text-sm text-white/70">Beginner • Data</div>
+            <div class="font-semibold mt-1">Data Foundations in 4 Weeks</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Spreadsheets</span>
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">SQL</span>
+            </div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div class="text-sm text-white/70">Intermediate • Web</div>
+            <div class="font-semibold mt-1">Modern Frontend Essentials</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Accessibility</span>
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Performance</span>
+            </div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div class="text-sm text-white/70">Advanced • AI</div>
+            <div class="font-semibold mt-1">Practical Machine Learning</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">ML Ops</span>
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Deploy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GOALS VIEW -->
+    <section id="view-goals" class="view">
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-6">
+        <h2 class="text-2xl font-extrabold">Career Goals</h2>
+        <p class="text-white/70 mt-1">Set milestones and track progress over time.</p>
+        <ul class="mt-4 space-y-3">
+          <li class="rounded-xl bg-white/5 border border-white/10 p-4 flex items-center justify-between">
+            <div>
+              <div class="font-semibold">Get Data Analyst Internship</div>
+              <div class="text-white/70 text-sm">Priority: High • Due: Nov 30</div>
+            </div>
+            <span class="text-xs px-2 py-1 rounded-full bg-fuchsia-400/10 text-fuchsia-300 border border-fuchsia-400/30">In Progress</span>
+          </li>
+          <li class="rounded-xl bg-white/5 border border-white/10 p-4 flex items-center justify-between">
+            <div>
+              <div class="font-semibold">Publish Portfolio Website</div>
+              <div class="text-white/70 text-sm">Priority: Medium • Due: Oct 15</div>
+            </div>
+            <span class="text-xs px-2 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">On Track</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="view">
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-6">
+        <h2 class="text-2xl font-extrabold">Your Profile</h2>
+        <p class="text-white/70 mt-1">Update your info and skills.</p>
+        <div class="grid md:grid-cols-2 gap-6 mt-4">
+          <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div class="font-semibold mb-3">Basic Info</div>
+            <div class="space-y-3">
+              <div>
+                <label class="text-sm text-white/80">Full Name</label>
+                <input type="text" value="Alex Johnson" class="mt-1 w-full rounded-lg bg-white/10 border border-white/10 px-4 py-2.5 outline-none focus:ring-2 focus:ring-fuchsia-400/40" />
+              </div>
+              <div>
+                <label class="text-sm text-white/80">Headline</label>
+                <input type="text" value="Aspiring Data Analyst" class="mt-1 w-full rounded-lg bg-white/10 border border-white/10 px-4 py-2.5 outline-none focus:ring-2 focus:ring-fuchsia-400/40" />
+              </div>
+              <button class="w-full mt-2 px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-500 to-indigo-500 font-semibold hover:opacity-90 transition">Save</button>
+            </div>
+          </div>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div class="font-semibold mb-3">Skills</div>
+            <div id="skills-list" class="flex flex-wrap gap-2">
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">SQL</span>
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">JavaScript</span>
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Python</span>
+              <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">Figma</span>
+            </div>
+            <form id="skill-form" class="mt-3 flex gap-2">
+              <input id="skill-input" type="text" placeholder="Add a skill" class="flex-1 rounded-lg bg-white/10 border border-white/10 px-3 py-2 outline-none focus:ring-2 focus:ring-fuchsia-400/40" />
+              <button class="px-4 py-2 rounded-lg bg-white/10 border border-white/10 hover:bg-white/15 transition">Add</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // -----------------------------
+    // Sample Colleges Data (10) - Indian Colleges
+    // -----------------------------
+    const colleges = [
+      {id:1, name:'Indian Institute of Technology Bombay', city:'Mumbai', state:'MH', lat:19.1334, lon:72.9133, type:'Public', programs:['Computer Science','Engineering','Mathematics','Physics','Economics'], tuition:35000, students:12000, phone:'+91-22-2572-2545', website:'https://www.iitb.ac.in'},
+      {id:2, name:'Indian Institute of Technology Delhi', city:'New Delhi', state:'DL', lat:28.5450, lon:77.1926, type:'Public', programs:['Computer Science','Engineering','Electrical','Mechanical','Civil'], tuition:34000, students:11000, phone:'+91-11-2659-7135', website:'https://home.iitd.ac.in'},
+      {id:3, name:'Indian Institute of Science', city:'Bengaluru', state:'KA', lat:13.0211, lon:77.5670, type:'Public', programs:['Computer Science','Engineering','Biotechnology','Mathematics','Physics'], tuition:32000, students:14000, phone:'+91-80-2293-2004', website:'https://iisc.ac.in'},
+      {id:4, name:'Anna University', city:'Chennai', state:'TN', lat:13.0109, lon:80.2354, type:'Public', programs:['Computer Science','Engineering','Architecture','Electronics','Mechanical'], tuition:6000, students:25000, phone:'+91-44-2235-7004', website:'https://www.annauniv.edu'},
+      {id:5, name:'PSG College of Technology', city:'Coimbatore', state:'TN', lat:11.0254, lon:77.0012, type:'Private', programs:['Computer Science','Engineering','Textile','Electronics','Mechanical'], tuition:12000, students:8500, phone:'+91-422-257-2177', website:'https://www.psgtech.edu'},
+      {id:6, name:'Vellore Institute of Technology', city:'Vellore', state:'TN', lat:12.9165, lon:79.1325, type:'Private', programs:['Computer Science','Engineering','Biotechnology','Design','Business'], tuition:19000, students:23000, phone:'+91-416-220-2020', website:'https://vit.ac.in'},
+      {id:7, name:'University of Delhi', city:'New Delhi', state:'DL', lat:28.6893, lon:77.2086, type:'Public', programs:['Arts','Science','Commerce','Law','Computer Science'], tuition:3000, students:132000, phone:'+91-11-2700-6900', website:'https://www.du.ac.in'},
+      {id:8, name:'National Institute of Technology Tiruchirappalli', city:'Tiruchirappalli', state:'TN', lat:10.7590, lon:78.8130, type:'Public', programs:['Computer Science','Engineering','Electrical','Civil','Mechanical'], tuition:8000, students:10000, phone:'+91-431-250-1801', website:'https://www.nitt.edu'},
+      {id:9, name:'Jadavpur University', city:'Kolkata', state:'WB', lat:22.4989, lon:88.3719, type:'Public', programs:['Engineering','Computer Science','Pharmacy','Arts','Science'], tuition:5000, students:12000, phone:'+91-33-2414-6666', website:'https://www.jaduniv.edu.in'},
+      {id:10, name:'Amity University Noida', city:'Noida', state:'UP', lat:28.5440, lon:77.3330, type:'Private', programs:['Computer Science','Business','Design','Biotechnology','Journalism'], tuition:22000, students:43000, phone:'+91-120-244-5252', website:'https://www.amity.edu'}
+    ];
+
+    // Create a small, nice list of unique programs for chips
+    const programSet = new Set();
+    colleges.forEach(c => c.programs.forEach(p => programSet.add(p)));
+    const programList = Array.from(programSet).sort();
+
+    // -----------------------------
+    // State
+    // -----------------------------
+    let currentView = 'dashboard';
+    let userLocation = null; // { lat, lon }
+    let locationStatus = 'pending'; // 'pending' | 'ok' | 'denied' | 'error'
+    let filters = {
+      type: 'All',
+      program: '',
+      search: '',
+      radius: 50
+    };
+
+    // -----------------------------
+    // Utils
+    // -----------------------------
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const formatUSD = (n) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const toRad = deg => deg * Math.PI / 180;
+    function distanceMiles(a, b) {
+      const R = 3958.8; // Earth radius in miles
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lon - a.lon);
+      const lat1 = toRad(a.lat);
+      const lat2 = toRad(b.lat);
+      const h = Math.sin(dLat/2)*2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon/2)*2;
+      const c = 2 * Math.asin(Math.sqrt(h));
+      return R * c;
+    }
+
+    function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+
+    // -----------------------------
+    // View Switching (Single Page)
+    // -----------------------------
+    function switchView(name) {
+      currentView = name;
+      $$('.view').forEach(v => v.classList.remove('active'));
+      $(#view-${name})?.classList.add('active');
+      $$('.nav-btn').forEach(b => b.classList.remove('active-btn', 'bg-white/15', 'border', 'border-white/10'));
+      $$(.nav-btn[data-view="${name}"]).forEach(b => b.classList.add('active-btn','bg-white/15','border','border-white/10'));
+      if (name === 'colleges') {
+        renderColleges();
+      }
+    }
+
+    // -----------------------------
+    // Location
+    // -----------------------------
+    function setLocationStatus(status, message, sub=null) {
+      locationStatus = status;
+      const chip = $('#loc-status-chip');
+      const bannerText = $('#location-text');
+      const bannerSub = $('#location-sub');
+      if (!chip || !bannerText) return;
+      if (status === 'pending') {
+        chip.textContent = 'Locating…';
+        chip.className = 'text-xs px-2 py-1 rounded-full bg-white/10 border border-white/10 text-white/80';
+        bannerText.textContent = message || 'Trying to detect your location…';
+        if (bannerSub) bannerSub.textContent = sub || 'If blocked, you can still browse all colleges. Results won’t be distance-sorted.';
+      } else if (status === 'ok') {
+        chip.textContent = 'Location on';
+        chip.className = 'text-xs px-2 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300';
+        bannerText.textContent = message || 'Location detected.';
+        if (bannerSub) bannerSub.textContent = sub || 'Distances are calculated from your current position.';
+      } else if (status === 'denied') {
+        chip.textContent = 'Location off';
+        chip.className = 'text-xs px-2 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300';
+        bannerText.textContent = message || 'Location permission denied.';
+        if (bannerSub) bannerSub.textContent = sub || 'Showing all colleges without distance sorting.';
+      } else {
+        chip.textContent = 'Location error';
+        chip.className = 'text-xs px-2 py-1 rounded-full bg-rose-400/10 border border-rose-400/30 text-rose-300';
+        bannerText.textContent = message || 'Could not get your location.';
+        if (bannerSub) bannerSub.textContent = sub || 'Showing all colleges without distance sorting.';
+      }
+    }
+
+    function detectLocation({ userTriggered = false } = {}) {
+      if (!('geolocation' in navigator)) {
+        setLocationStatus('error', 'Geolocation not supported.', 'Showing all colleges without distance.');
+        renderColleges();
+        renderDashboardPreview();
+        return;
+      }
+      setLocationStatus('pending', userTriggered ? 'Getting your location…' : 'Trying to detect your location…');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          setLocationStatus('ok', 'Location detected.', 'Distances and sorting updated.');
+          renderColleges();
+          renderDashboardPreview();
+        },
+        (err) => {
+          const denied = (err && err.code === 1);
+          setLocationStatus(denied ? 'denied' : 'error',
+            denied ? 'Location permission denied.' : 'Could not get your location.',
+            'Showing all colleges without distance sorting.'
+          );
+          renderColleges();
+          renderDashboardPreview();
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 30000 }
+      );
+    }
+
+    // -----------------------------
+    // Filters and Rendering
+    // -----------------------------
+    function initProgramChips() {
+      const holder = $('#program-chips');
+      const frag = document.createDocumentFragment();
+      programList.forEach(program => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = program;
+        btn.className = 'program-chip text-xs px-3 py-1.5 rounded-full bg-white/10 border border-white/10 hover:bg-white/15 whitespace-nowrap';
+        btn.dataset.program = program;
+        btn.addEventListener('click', () => {
+          filters.program = (filters.program === program) ? '' : program;
+          $$('.program-chip').forEach(c => c.classList.remove('bg-fuchsia-500','text-indigo-950','border-fuchsia-400/60'));
+          if (filters.program) {
+            const active = $(.program-chip[data-program="${CSS.escape(filters.program)}"]);
+            if (active) active.classList.add('bg-fuchsia-500','text-indigo-950','border-fuchsia-400/60');
+          }
+          renderColleges();
+        });
+        frag.appendChild(btn);
+      });
+      holder.innerHTML = '';
+      holder.appendChild(frag);
+    }
+
+    function getFilteredColleges() {
+      const { type, program, search, radius } = filters;
+      const withDistance = colleges.map(c => {
+        const d = userLocation ? distanceMiles(userLocation, { lat: c.lat, lon: c.lon }) : null;
+        return { ...c, distance: d };
+      });
+
+      let list = withDistance;
+
+      if (type !== 'All') {
+        list = list.filter(c => c.type === type);
+      }
+      if (program) {
+        const q = program.toLowerCase();
+        list = list.filter(c => c.programs.some(p => p.toLowerCase() === q));
+      }
+      if (search && search.trim().length > 0) {
+        const q = search.trim().toLowerCase();
+        list = list.filter(c =>
+          c.name.toLowerCase().includes(q) ||
+          c.city.toLowerCase().includes(q) ||
+          c.state.toLowerCase().includes(q)
+        );
+      }
+      if (userLocation) {
+        list = list.filter(c => c.distance <= radius);
+      }
+
+      if (userLocation) {
+        list.sort((a,b) => a.distance - b.distance);
+      } else {
+        list.sort((a,b) => a.name.localeCompare(b.name));
+      }
+      return list;
+    }
+
+    function renderColleges() {
+      const grid = $('#results-grid');
+      const summary = $('#results-summary');
+      const sortHint = $('#sort-hint');
+
+      const list = getFilteredColleges();
+      const total = list.length;
+
+      let sum = '';
+      if (userLocation) {
+        sum = ${total} college${total !== 1 ? 's' : ''} within ${filters.radius} miles;
+      } else {
+        sum = ${total} college${total !== 1 ? 's' : ''} (location off);
+      }
+      summary.textContent = sum;
+      sortHint.textContent = userLocation ? 'Sorted by distance' : 'Sorted alphabetically';
+
+      const frag = document.createDocumentFragment();
+      list.forEach(c => {
+        frag.appendChild(renderCollegeCard(c));
+      });
+      grid.innerHTML = '';
+      grid.appendChild(frag);
+    }
+
+    function renderCollegeCard(c) {
+      const card = document.createElement('div');
+      card.className = 'group rounded-2xl bg-white/5 border border-white/10 p-5 hover:bg-white/7 transition';
+      card.dataset.id = c.id;
+
+      const head = document.createElement('div');
+      head.className = 'flex items-start justify-between gap-4';
+      const titleBox = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'font-semibold tracking-tight';
+      title.textContent = c.name;
+      const loc = document.createElement('div');
+      loc.className = 'text-sm text-white/70';
+      loc.textContent = ${c.city}, ${c.state};
+      titleBox.appendChild(title);
+      titleBox.appendChild(loc);
+
+      const right = document.createElement('div');
+      right.className = 'flex items-center gap-2';
+      if (c.distance != null) {
+        const dist = document.createElement('span');
+        dist.className = 'text-xs px-2 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30';
+        dist.textContent = ${Math.round(c.distance)} mi;
+        right.appendChild(dist);
+      }
+      const type = document.createElement('span');
+      type.className = `text-xs px-2 py-1 rounded-full border ${
+        c.type === 'Public'
+          ? 'bg-sky-400/10 text-sky-300 border-sky-400/30'
+          : 'bg-pink-400/10 text-pink-300 border-pink-400/30'
+      }`;
+      type.textContent = c.type;
+      right.appendChild(type);
+
+      head.appendChild(titleBox);
+      head.appendChild(right);
+
+      const progs = document.createElement('div');
+      progs.className = 'mt-3 flex flex-wrap gap-2';
+      c.programs.slice(0, 3).forEach(p => {
+        const tag = document.createElement('span');
+        tag.className = 'text-xs px-2 py-1 rounded bg-white/10 border border-white/10';
+        tag.textContent = p;
+        progs.appendChild(tag);
+      });
+      if (c.programs.length > 3) {
+        const more = document.createElement('span');
+        more.className = 'text-xs px-2 py-1 rounded bg-white/10 border border-white/10';
+        more.textContent = +${c.programs.length - 3} more;
+        progs.appendChild(more);
+      }
+
+      const stats = document.createElement('div');
+      stats.className = 'mt-4 grid grid-cols-2 gap-3';
+      const s1 = document.createElement('div');
+      s1.className = 'rounded-lg bg-white/5 border border-white/10 p-3';
+      s1.innerHTML = `
+        <div class="text-xs text-white/70">Tuition</div>
+        <div class="font-semibold mt-0.5">${formatUSD(c.tuition)}/yr</div>
+      `;
+      const s2 = document.createElement('div');
+      s2.className = 'rounded-lg bg-white/5 border border-white/10 p-3';
+      s2.innerHTML = `
+        <div class="text-xs text-white/70">Students</div>
+        <div class="font-semibold mt-0.5">${c.students.toLocaleString()}</div>
+      `;
+      stats.appendChild(s1); stats.appendChild(s2);
+
+      const actions = document.createElement('div');
+      actions.className = 'mt-4 flex items-center justify-between gap-2';
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-2';
+      const call = document.createElement('a');
+      call.href = tel:${c.phone.replace(/[^\d+]/g,'')};
+      call.className = 'text-sm px-3 py-2 rounded-lg bg-white/10 border border-white/10 hover:bg-white/15 transition';
+      call.textContent = 'Call';
+      const site = document.createElement('a');
+      site.href = c.website;
+      site.target = '_blank';
+      site.rel = 'noopener noreferrer';
+      site.className = 'text-sm px-3 py-2 rounded-lg bg-gradient-to-r from-fuchsia-500 to-indigo-500 font-semibold hover:opacity-90 transition';
+      site.textContent = 'Website';
+      left.appendChild(call);
+      left.appendChild(site);
+
+      const toggle = document.createElement('button');
+      toggle.className = 'text-sm text-white/80 hover:text-white underline decoration-dotted';
+      toggle.textContent = 'View details';
+      toggle.addEventListener('click', () => {
+        details.classList.toggle('hidden');
+        toggle.textContent = details.classList.contains('hidden') ? 'View details' : 'Hide details';
+      });
+
+      actions.appendChild(left);
+      actions.appendChild(toggle);
+
+      const details = document.createElement('div');
+      details.className = 'hidden mt-4 rounded-lg bg-white/5 border border-white/10 p-4';
+      details.innerHTML = `
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <div class="text-xs text-white/70 mb-1">Full Programs</div>
+            <div class="flex flex-wrap gap-2">
+              ${c.programs.map(p => <span class="text-xs px-2 py-1 rounded bg-white/10 border border-white/10">${p}</span>).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <div class="text-xs text-white/70">Phone</div>
+              <a href="tel:${c.phone.replace(/[^\d+]/g,'')}" class="text-sm hover:underline">${c.phone}</a>
+            </div>
+            <div>
+              <div class="text-xs text-white/70">Website</div>
+              <a href="${c.website}" target="_blank" rel="noopener noreferrer" class="text-sm hover:underline break-all">${c.website}</a>
+            </div>
+            <div>
+              <div class="text-xs text-white/70">Map</div>
+              <button class="text-sm hover:underline" onclick="window.open('https://www.google.com/maps?q=${c.lat},${c.lon}','_blank')">Open map</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.appendChild(head);
+      card.appendChild(progs);
+      card.appendChild(stats);
+      card.appendChild(actions);
+      card.appendChild(details);
+
+      return card;
+    }
+
+    function renderDashboardPreview() {
+      const holder = $('#nearby-preview');
+      const list = (function() {
+        let base = colleges.map(c => ({...c}));
+        if (userLocation) {
+          base.forEach(c => c.distance = distanceMiles(userLocation, { lat: c.lat, lon: c.lon }));
+          base = base.filter(c => c.distance <= 200).sort((a,b) => a.distance - b.distance);
+        } else {
+          base.sort((a,b) => a.name.localeCompare(b.name));
+        }
+        return base.slice(0, 2);
+      })();
+
+      const frag = document.createDocumentFragment();
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-sm text-white/70';
+        empty.textContent = 'No colleges within 200 miles.';
+        frag.appendChild(empty);
+      } else {
+        list.forEach(c => {
+          const row = document.createElement('div');
+          row.className = 'rounded-xl bg-white/5 border border-white/10 p-4';
+          row.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="font-medium">${c.name}</div>
+                <div class="text-xs text-white/70">${c.city}, ${c.state}</div>
+              </div>
+              ${userLocation ? <span class="text-xs px-2 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/30">${Math.round(distanceMiles(userLocation, {lat:c.lat, lon:c.lon}))} mi</span> : ''}
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <a href="${c.website}" target="_blank" rel="noopener noreferrer" class="text-xs px-2.5 py-1.5 rounded bg-white/10 border border-white/10 hover:bg-white/15 transition">Website</a>
+              <a href="tel:${c.phone.replace(/[^\d+]/g,'')}" class="text-xs px-2.5 py-1.5 rounded bg-white/10 border border-white/10 hover:bg-white/15 transition">Call</a>
+            </div>
+          `;
+          frag.appendChild(row);
+        });
+      }
+      holder.innerHTML = '';
+      holder.appendChild(frag);
+    }
+
+    // -----------------------------
+    // Events & Init
+    // -----------------------------
+    function initNav() {
+      $$('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const view = e.currentTarget.dataset.view;
+          if (!view) return;
+          switchView(view);
+        });
+      });
+      $('#btn-open-colleges')?.addEventListener('click', () => switchView('colleges'));
+    }
+
+    function initFilters() {
+      $('#search-input').addEventListener('input', (e) => {
+        filters.search = e.target.value;
+        renderColleges();
+      });
+
+      $$('.type-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const t = e.currentTarget.dataset.type;
+          filters.type = t;
+          $$('.type-btn').forEach(b => b.classList.remove('bg-white/15','border','border-white/10'));
+          e.currentTarget.classList.add('bg-white/15','border','border-white/10');
+          renderColleges();
+        });
+      });
+
+      const range = $('#radius-input');
+      const label = $('#radius-label');
+      range.addEventListener('input', (e) => {
+        const v = clamp(parseInt(e.target.value || '50', 10), 10, 200);
+        filters.radius = v;
+        label.textContent = v;
+        renderColleges();
+      });
+
+      $('#clear-program').addEventListener('click', () => {
+        filters.program = '';
+        $$('.program-chip').forEach(c => c.classList.remove('bg-fuchsia-500','text-indigo-950','border-fuchsia-400/60'));
+        renderColleges();
+      });
+
+      $('#btn-reset').addEventListener('click', () => {
+        filters = { type: 'All', program: '', search: '', radius: 50 };
+        $('#search-input').value = '';
+        $('#radius-input').value = 50;
+        $('#radius-label').textContent = 50;
+        $$('.type-btn').forEach(b => b.classList.remove('bg-white/15','border','border-white/10'));
+        $$(.type-btn[data-type="All"]).forEach(b => b.classList.add('bg-white/15','border','border-white/10'));
+        $$('.program-chip').forEach(c => c.classList.remove('bg-fuchsia-500','text-indigo-950','border-fuchsia-400/60'));
+        renderColleges();
+      });
+
+      $('#filters-form').addEventListener('submit', (e) => e.preventDefault());
+      $('#btn-use-location').addEventListener('click', () => detectLocation({ userTriggered: true }));
+    }
+
+    function initProfile() {
+      $('#skill-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = $('#skill-input');
+        const value = (input.value || '').trim();
+        if (!value) return;
+        const tag = document.createElement('span');
+        tag.className = 'text-xs px-2 py-1 rounded bg-white/10 border border-white/10';
+        tag.textContent = value;
+        $('#skills-list').appendChild(tag);
+        input.value = '';
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initNav();
+      initProgramChips();
+      initFilters();
+      initProfile();
+      renderColleges();
+      renderDashboardPreview();
+      detectLocation();
+    });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98182735c11c7eda',t:'MTc1ODI3NTE1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
